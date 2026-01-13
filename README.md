@@ -18,3 +18,12 @@ View your app in AI Studio: https://ai.studio/apps/drive/15wM_6dnLGVYnw36ZbTKsQJ
 2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
 3. Run the app:
    `npm run dev`
+
+## Deploy on Vercel
+
+1. Import this repository into Vercel.
+2. Set the environment variable `GEMINI_API_KEY` in **Project Settings → Environment Variables**.
+3. Ensure the build settings are:
+   - Build Command: `npm run build`
+   - Output Directory: `dist`
+4. Deploy.
