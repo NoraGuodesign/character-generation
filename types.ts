@@ -14,8 +14,8 @@ export interface CharacterAttributes {
   hair: string;
   eyes: string;
   attire: string;
-  artifact: string;
-  aura: string;
+  decoration: string;
+  legs: string;
 }
 
 export interface Theme {

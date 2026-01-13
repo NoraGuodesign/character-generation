@@ -11,7 +11,7 @@ const App: React.FC = () => {
   const [currentCycleIndex, setCurrentCycleIndex] = useState(0);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [answers, setAnswers] = useState<CharacterAttributes>({
-    gender: '', hair: '', eyes: '', attire: '', artifact: '', aura: ''
+    gender: '', hair: '', eyes: '', attire: '', decoration: '', legs: ''
   });
   const [inputVal, setInputVal] = useState('');
   const [finalPrompt, setFinalPrompt] = useState('');
@@ -50,60 +50,88 @@ const App: React.FC = () => {
 
   const handleFinalConfirm = async () => {
     setStep(GameStep.GENERATING);
-    setLoadingMsg("正在从瓦尔哈拉的灰烬中重塑形体...");
+    setLoadingMsg("正在从光芒的尘埃中重塑形体...");
     
     try {
       const prompt = await generateCharacterPrompt(selectedTheme!, answers);
       setFinalPrompt(prompt);
-      setLoadingMsg("正在将你的思绪织入世界之树的根须...");
+      setLoadingMsg("正在引导神性的维度...");
       const img = await generateImage(prompt);
       setResultImage(img);
       setStep(GameStep.RESULT);
     } catch (err) {
-      setLoadingMsg("由于命运之丝的紊乱，重塑失败了。请重新尝试。");
+      setLoadingMsg("光芒受阻，请重新引导你的思绪。");
       setTimeout(() => setStep(GameStep.INTRO), 3000);
     }
   };
 
+  const saveImage = () => {
+    if (!resultImage) return;
+    const link = document.createElement('a');
+    link.href = resultImage;
+    link.download = `Divine_Genesis_${selectedTheme?.label}.png`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
   const renderIntro = () => (
     <div className="flex flex-col items-center justify-center min-h-screen text-center p-6 animate-in fade-in duration-1000">
-      <h1 className="text-5xl md:text-7xl font-cinzel mb-8 rune-glow tracking-widest">神之织机</h1>
-      <p className="max-w-2xl text-xl md:text-2xl leading-relaxed italic opacity-80 mb-12">
-        “我的孩子，你终于来了。在诸神黄昏的余晖之后，世界需要一个新的定义。
-        告诉我，你想在哪一种‘本质’上构建你的传奇？”
+      <h1 className="text-5xl md:text-7xl font-cinzel mb-8 rune-glow tracking-widest uppercase">神之织机</h1>
+      <p className="max-w-2xl text-xl md:text-2xl leading-relaxed italic opacity-90 mb-12 text-[#5a5a5a]">
+        “光阴的旅人，你已穿过重重迷雾。在万物之初的寂静里，你将刻画出怎样的灵魂样貌？”
       </p>
       <button 
         onClick={() => setStep(GameStep.THEME_SELECT)}
-        className="px-10 py-4 bg-transparent border border-white/30 hover:bg-white/10 hover:border-white/60 transition-all text-xl font-cinzel tracking-widest group"
+        className="px-10 py-4 divine-border hover:bg-[#bfa16d] hover:text-white transition-all text-xl font-cinzel tracking-widest group"
       >
-        开启对话 <span className="inline-block transition-transform group-hover:translate-x-2">→</span>
+        聆听指引 <span className="inline-block transition-transform group-hover:translate-x-2">→</span>
       </button>
     </div>
   );
 
   const renderThemeSelect = () => (
-    <div className="flex flex-col items-center justify-center min-h-screen p-6">
-      <h2 className="text-3xl font-cinzel mb-16 tracking-wider opacity-60">选择核心本质</h2>
-      <div className="text-4xl md:text-6xl font-cinzel mb-20 min-h-[1.5em] flex items-center justify-center">
-        {isCycling ? (
-          <span className="text-blue-400 animate-pulse">{THEMES[currentCycleIndex].label}</span>
-        ) : (
-          <span className="text-white">{selectedTheme?.label || '点击开启命运'}</span>
-        )}
+    <div className="flex flex-col items-center justify-center min-h-screen p-6 relative">
+      <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-10">
+        <svg className="w-[500px] h-[500px] animate-spin-slow" viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="48" fill="none" stroke="#bfa16d" strokeWidth="0.5" strokeDasharray="2 4" />
+          <circle cx="50" cy="50" r="40" fill="none" stroke="#bfa16d" strokeWidth="0.2" />
+        </svg>
       </div>
+      
+      <h2 className="text-2xl font-cinzel mb-16 tracking-[0.3em] opacity-60 text-[#bfa16d] uppercase">拨动命运之轮</h2>
+      
+      <div className="relative group mb-20 px-12 py-16 flex items-center justify-center">
+        {/* Decorative brackets */}
+        <div className="absolute top-0 left-0 w-8 h-8 border-t border-l border-[#bfa16d]/40"></div>
+        <div className="absolute top-0 right-0 w-8 h-8 border-t border-r border-[#bfa16d]/40"></div>
+        <div className="absolute bottom-0 left-0 w-8 h-8 border-b border-l border-[#bfa16d]/40"></div>
+        <div className="absolute bottom-0 right-0 w-8 h-8 border-b border-r border-[#bfa16d]/40"></div>
+        
+        <div className="text-4xl md:text-6xl font-cinzel min-h-[1.5em] flex items-center justify-center transition-all duration-300 transform group-hover:scale-105">
+          {isCycling ? (
+            <span className="text-[#bfa16d] animate-pulse italic tracking-wider">{THEMES[currentCycleIndex].label}</span>
+          ) : (
+            <span className="text-[#2d2d2d] drop-shadow-sm tracking-widest">{selectedTheme?.label || '寻获真名'}</span>
+          )}
+        </div>
+      </div>
+
       {!isCycling ? (
         <button 
           onClick={handleStartCycling}
-          className="px-12 py-5 bg-white text-black font-cinzel text-xl hover:bg-gray-200 transition-colors shadow-[0_0_20px_rgba(255,255,255,0.3)]"
+          className="relative px-16 py-5 overflow-hidden group"
         >
-          拨动轮转
+          <div className="absolute inset-0 bg-[#2d2d2d] transition-transform duration-300 group-hover:scale-105"></div>
+          <span className="relative text-white font-cinzel text-xl tracking-widest">启迪瞬间</span>
         </button>
       ) : (
         <button 
           onClick={handleStopCycling}
-          className="px-12 py-5 bg-red-900 text-white font-cinzel text-xl hover:bg-red-800 transition-colors shadow-[0_0_20px_rgba(153,27,27,0.5)]"
+          className="relative px-16 py-5 overflow-hidden group"
         >
-          尘埃落定
+          <div className="absolute inset-0 bg-[#bfa16d] animate-pulse"></div>
+          <span className="relative text-white font-cinzel text-xl tracking-widest">确定本质</span>
         </button>
       )}
     </div>
@@ -111,16 +139,16 @@ const App: React.FC = () => {
 
   const renderWorldReveal = () => (
     <div className="flex flex-col items-center justify-center min-h-screen p-8 max-w-4xl mx-auto text-center animate-in fade-in duration-1000">
-      <h2 className="text-4xl font-cinzel mb-10 text-blue-300">{selectedTheme?.label}</h2>
-      <p className="text-2xl italic leading-loose mb-12 text-gray-300">
+      <h2 className="text-4xl font-cinzel mb-10 text-[#bfa16d] tracking-widest underline underline-offset-8 decoration-1">{selectedTheme?.label}</h2>
+      <p className="text-2xl italic leading-loose mb-12 text-[#4a4a4a] px-4">
         {selectedTheme?.background}
       </p>
-      <div className="h-px w-24 bg-white/30 mb-12"></div>
+      <div className="h-px w-24 bg-[#bfa16d]/30 mb-12"></div>
       <button 
         onClick={() => setStep(GameStep.QUESTIONING)}
-        className="px-10 py-4 border border-white/20 hover:border-white/50 hover:bg-white/5 transition-all font-cinzel text-lg"
+        className="px-10 py-4 divine-border hover:bg-[#2d2d2d] hover:text-white transition-all font-cinzel text-lg tracking-widest"
       >
-        进入塑造之境
+        以此为基，重塑形象
       </button>
     </div>
   );
@@ -130,20 +158,36 @@ const App: React.FC = () => {
     const progress = ((currentQuestionIndex + 1) / QUESTIONS.length) * 100;
     
     return (
-      <div className="flex flex-col items-center justify-center min-h-screen p-8 max-w-3xl mx-auto">
-        <div className="w-full bg-white/5 h-1 mb-16">
-          <div className="bg-blue-500 h-full transition-all duration-500" style={{ width: `${progress}%` }}></div>
+      <div className="flex flex-col items-center min-h-screen p-8 max-w-3xl mx-auto pt-32">
+        {/* Theme Indicator - Persistent Theme Visibility */}
+        <div className="fixed top-0 left-0 right-0 bg-[#fdfaf6]/95 backdrop-blur-md border-b border-[#bfa16d]/20 py-6 px-10 flex justify-between items-center z-50 shadow-sm">
+          <div className="flex items-center gap-6">
+            <div className="flex flex-col">
+              <span className="text-[10px] font-cinzel text-[#bfa16d] tracking-[0.3em] uppercase opacity-60">当前铭刻主题</span>
+              <span className="text-2xl font-cinzel text-[#2d2d2d] tracking-widest">{selectedTheme?.label}</span>
+            </div>
+          </div>
+          <div className="text-right">
+             <span className="font-cinzel text-[#bfa16d] text-xl tabular-nums">{currentQuestionIndex + 1} / {QUESTIONS.length}</span>
+          </div>
         </div>
-        <div className="text-left w-full space-y-8">
-          <span className="font-cinzel text-blue-400 uppercase tracking-widest text-sm">阶段 {currentQuestionIndex + 1} / {QUESTIONS.length}</span>
-          <h3 className="text-3xl md:text-4xl leading-snug">{q.label}</h3>
-          <p className="text-lg italic text-gray-400">{q.subtext}</p>
+
+        <div className="w-full bg-[#e5e0d8] h-px mb-16 relative">
+          <div className="bg-[#bfa16d] h-px transition-all duration-700 absolute top-0 left-0" style={{ width: `${progress}%` }}></div>
+        </div>
+
+        <div className="text-left w-full space-y-12 animate-in slide-in-from-bottom-4 duration-700">
+          <div className="space-y-6">
+            <h3 className="text-3xl md:text-4xl leading-snug text-[#2d2d2d] font-playfair">{q.label}</h3>
+            <p className="text-lg italic text-[#8a8a8a] border-l-2 border-[#bfa16d]/30 pl-6 leading-relaxed">{q.subtext}</p>
+          </div>
+          
           <textarea
             autoFocus
             value={inputVal}
             onChange={(e) => setInputVal(e.target.value)}
-            className="w-full bg-transparent border-b border-white/20 focus:border-blue-500 transition-colors outline-none py-4 text-xl resize-none min-h-[100px]"
-            placeholder="用你的语言描述..."
+            className="w-full bg-transparent border-b border-[#2d2d2d]/10 focus:border-[#bfa16d] transition-all outline-none py-6 text-2xl font-light italic resize-none min-h-[180px]"
+            placeholder="请在此输入你的指引..."
             onKeyDown={(e) => {
               if (e.key === 'Enter' && !e.shiftKey) {
                 e.preventDefault();
@@ -152,11 +196,12 @@ const App: React.FC = () => {
             }}
           />
         </div>
-        <div className="w-full flex justify-end mt-12">
+
+        <div className="w-full flex justify-end mt-16">
           <button 
             disabled={!inputVal.trim()}
             onClick={handleNextQuestion}
-            className={`px-12 py-4 font-cinzel tracking-widest border transition-all ${inputVal.trim() ? 'border-white/50 hover:bg-white/10' : 'border-white/10 text-gray-600 cursor-not-allowed'}`}
+            className={`px-14 py-5 font-cinzel tracking-[0.2em] border transition-all ${inputVal.trim() ? 'border-[#2d2d2d] hover:bg-[#2d2d2d] hover:text-white' : 'border-[#e5e0d8] text-[#e5e0d8] cursor-not-allowed'}`}
           >
             铭刻回答
           </button>
@@ -166,63 +211,66 @@ const App: React.FC = () => {
   };
 
   const renderConcluding = () => (
-    <div className="flex flex-col items-center justify-center min-h-screen p-8 text-center animate-in zoom-in duration-700">
-      <h2 className="text-4xl font-cinzel mb-8 rune-glow">契约已成</h2>
-      <p className="text-xl italic max-w-2xl leading-relaxed text-gray-400 mb-12">
-        “你的思绪已在我的指尖缠绕，化作不朽的灵光。现在，让我们看看这个被你定义的存在，在现实中究竟以何种姿态降临。”
+    <div className="flex flex-col items-center justify-center min-h-screen p-8 text-center animate-in fade-in zoom-in duration-1000">
+      <h2 className="text-4xl font-cinzel mb-8 rune-glow tracking-[0.3em] uppercase">指引已完全</h2>
+      <p className="text-xl italic max-w-2xl leading-relaxed text-[#5a5a5a] mb-12">
+        “所有的参数都已就绪。背景纯净，形态清晰。现在，我将为你揭示那个自你思绪中诞生的不朽身姿。”
       </p>
       <button 
         onClick={handleFinalConfirm}
-        className="px-16 py-6 bg-blue-600 text-white font-cinzel text-2xl hover:bg-blue-500 transition-all shadow-[0_0_30px_rgba(37,99,235,0.4)]"
+        className="px-16 py-6 bg-[#bfa16d] text-white font-cinzel text-2xl hover:bg-[#2d2d2d] transition-all shadow-xl hover:shadow-[#bfa16d]/20 tracking-widest"
       >
-        唤醒神性
+        开始具象
       </button>
     </div>
   );
 
   const renderGenerating = () => (
     <div className="flex flex-col items-center justify-center min-h-screen p-8 text-center">
-      <div className="relative w-32 h-32 mb-12">
-        <div className="absolute inset-0 border-4 border-blue-500/20 rounded-full"></div>
-        <div className="absolute inset-0 border-4 border-t-blue-500 rounded-full animate-spin"></div>
-        <div className="absolute inset-4 flex items-center justify-center font-cinzel text-2xl opacity-50">GEN</div>
+      <div className="relative w-44 h-44 mb-14">
+        <svg className="w-full h-full animate-spin-slow" viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="45" fill="none" stroke="#e5e0d8" strokeWidth="0.5" />
+          <circle cx="50" cy="50" r="45" fill="none" stroke="#bfa16d" strokeWidth="2" strokeDasharray="80 160" />
+        </svg>
+        <div className="absolute inset-0 flex items-center justify-center font-cinzel text-lg text-[#bfa16d] opacity-80 uppercase tracking-[0.3em]">Genesis</div>
       </div>
-      <p className="text-2xl font-cinzel italic animate-pulse">{loadingMsg}</p>
+      <p className="text-2xl font-cinzel italic text-[#4a4a4a] animate-pulse tracking-[0.2em]">{loadingMsg}</p>
     </div>
   );
 
   const renderResult = () => (
-    <div className="flex flex-col lg:flex-row items-center justify-center min-h-screen p-6 lg:p-12 gap-12 max-w-7xl mx-auto">
+    <div className="flex flex-col lg:flex-row items-center justify-center min-h-screen p-6 lg:p-12 gap-16 max-w-7xl mx-auto animate-in fade-in duration-1000">
       <div className="w-full lg:w-1/2 flex flex-col items-center">
-        <div className="relative group p-2 bg-white rounded-lg shadow-2xl overflow-hidden">
-          <img src={resultImage} alt="Generated Character" className="w-full max-w-md lg:max-w-none rounded shadow-inner" />
-          <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-             <a href={resultImage} download="mythic_character.png" className="px-6 py-2 bg-white text-black font-cinzel rounded">保存此像</a>
-          </div>
+        <div className="relative p-2 bg-white divine-border shadow-2xl rounded-sm group">
+          <img src={resultImage} alt="Generated Character" className="w-full max-w-md lg:max-w-none shadow-inner" />
+          {/* Internal-only details are not labeled to keep it immersive */}
+          <div className="absolute inset-0 bg-black/5 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"></div>
         </div>
       </div>
-      <div className="w-full lg:w-1/2 space-y-8 text-center lg:text-left">
-        <h2 className="text-5xl font-cinzel rune-glow">降临之时</h2>
-        <div className="p-6 bg-white/5 border border-white/10 rounded-lg">
-          <p className="text-sm font-cinzel text-blue-400 mb-2 uppercase tracking-tighter">神性本质</p>
-          <p className="text-xl italic">{selectedTheme?.label}</p>
+      <div className="w-full lg:w-1/2 space-y-10 text-center lg:text-left">
+        <h2 className="text-6xl font-cinzel text-[#2d2d2d] tracking-tighter uppercase border-b border-[#bfa16d]/20 pb-6 inline-block">降临之时</h2>
+        <div className="space-y-6">
+          <div className="p-8 bg-white/40 border-l-4 border-[#bfa16d] shadow-sm backdrop-blur-sm">
+            <p className="text-[10px] font-cinzel text-[#bfa16d] mb-2 uppercase tracking-[0.3em]">神性起源 (Origin)</p>
+            <p className="text-3xl font-cinzel text-[#2d2d2d] tracking-widest">{selectedTheme?.label}</p>
+          </div>
+          <div className="p-8 bg-[#f5f2ed] divine-border opacity-90 rounded-sm">
+            <p className="text-[10px] font-cinzel text-[#bfa16d] mb-3 uppercase tracking-[0.3em]">生成真言 (Divine Script)</p>
+            <p className="text-sm text-[#6a6a6a] leading-loose font-mono italic select-all">{finalPrompt}</p>
+          </div>
         </div>
-        <div className="p-6 bg-white/5 border border-white/10 rounded-lg">
-          <p className="text-sm font-cinzel text-blue-400 mb-2 uppercase tracking-tighter">真言 Prompt</p>
-          <p className="text-sm text-gray-400 leading-relaxed font-mono overflow-auto max-h-40">{finalPrompt}</p>
-        </div>
-        <div className="pt-8 flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
+        <div className="pt-8 flex flex-col sm:flex-row gap-6 justify-center lg:justify-start">
           <button 
             onClick={() => window.location.reload()}
-            className="px-8 py-3 border border-white/30 hover:bg-white/5 transition-all font-cinzel"
+            className="px-10 py-4 divine-border hover:bg-[#f5f2ed] transition-all font-cinzel text-sm tracking-[0.2em] uppercase"
           >
             重启轮回
           </button>
           <button 
-            onClick={() => window.print()}
-            className="px-8 py-3 bg-white text-black font-cinzel hover:bg-gray-200"
+            onClick={saveImage}
+            className="px-10 py-4 bg-[#2d2d2d] text-white font-cinzel text-sm tracking-[0.2em] uppercase hover:bg-[#bfa16d] transition-colors shadow-xl"
           >
-            颂扬此卷
+            铭刻此卷
           </button>
         </div>
       </div>
@@ -230,11 +278,11 @@ const App: React.FC = () => {
   );
 
   return (
-    <main className="min-h-screen mythic-bg selection:bg-blue-500/30">
-      {/* Decorative Runes Overlay */}
-      <div className="fixed inset-0 pointer-events-none opacity-5 flex flex-wrap gap-20 p-20 items-center justify-center text-4xl font-cinzel">
-        {['ᚠ', 'ᚢ', 'ᚦ', 'ᚨ', 'ᚱ', 'ᚲ', 'ᚷ', 'ᚹ', 'ᚺ', 'ᚻ', 'ᚾ', 'ᛁ', 'ᛃ', 'ᛇ', 'ᛈ', 'ᛉ', 'ᛊ', 'ᛏ', 'ᛒ', 'ᛖ', 'ᛗ', 'ᛚ', 'ᛝ', 'ᛟ', 'ᛞ'].map((r, i) => (
-          <span key={i} className="animate-float" style={{ animationDelay: `${i * 0.5}s` }}>{r}</span>
+    <main className="min-h-screen mythic-bg selection:bg-[#bfa16d]/20 relative">
+      {/* Subtle Rune Watermarks */}
+      <div className="fixed inset-0 pointer-events-none opacity-[0.03] flex flex-wrap gap-24 p-24 items-center justify-center text-6xl text-[#bfa16d]">
+        {['ᚠ', 'ᚢ', 'ᚦ', 'ᚨ', 'ᚱ', 'ᚲ', 'ᚷ', 'ᚹ', 'ᚺ', 'ᛁ', 'ᛃ', 'ᛈ', 'ᛉ', 'ᛊ', 'ᛏ', 'ᛒ', 'ᛗ', 'ᛚ'].map((r, i) => (
+          <span key={i} className="animate-float" style={{ animationDelay: `${i * 0.4}s` }}>{r}</span>
         ))}
       </div>
 
@@ -247,6 +295,16 @@ const App: React.FC = () => {
         {step === GameStep.GENERATING && renderGenerating()}
         {step === GameStep.RESULT && renderResult()}
       </div>
+
+      <style dangerouslySetInnerHTML={{ __html: `
+        @keyframes spin-slow {
+          from { transform: rotate(0deg); }
+          to { transform: rotate(360deg); }
+        }
+        .animate-spin-slow {
+          animation: spin-slow 15s linear infinite;
+        }
+      `}} />
     </main>
   );
 };
